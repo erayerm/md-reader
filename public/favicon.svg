@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Markdown Reader">
+  <rect width="64" height="64" rx="12" fill="#1e293b" />
+  <g fill="none" stroke="#60a5fa" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M13 43 V21 L25 33 L37 21 V43" />
+    <path d="M48 21 V37" />
+    <path d="M40 30 L48 39 L56 30" />
+  </g>
+</svg>
