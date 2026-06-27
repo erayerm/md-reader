@@ -72,7 +72,7 @@ function Preview({ markdown, fileName, onReset }) {
 
 function DragOverlay() {
   return (
-    <div className="pointer-events-none absolute inset-0 z-50 flex flex-col items-center justify-center gap-4 border-4 border-dashed border-blue-500 bg-slate-50/90 backdrop-blur-sm">
+    <div className="pointer-events-none fixed inset-0 z-50 flex flex-col items-center justify-center gap-4 border-4 border-dashed border-blue-500 bg-slate-50/90 backdrop-blur-sm">
       <FileText className="h-20 w-20 text-blue-500" strokeWidth={1.5} />
       <div className="text-2xl font-semibold text-blue-600">
         Drop your markdown file to open it
