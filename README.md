@@ -37,6 +37,14 @@ Vercel projeyi Vite olarak otomatik algılar:
 
 Depoyu [vercel.com/new](https://vercel.com/new) üzerinden içe aktarman yeterli; ek ayar gerekmez.
 
+## Yerelde tek tıkla çalıştırma (Windows)
+
+`start.bat` dosyasına çift tıkla — gerekirse bağımlılıkları kurar, uygulamayı derler ve tarayıcıda açar.
+
+Masaüstüne kısayol için: `start.bat`'a sağ tıkla → **Kısayol oluştur** → kısayolu masaüstüne taşı. İstersen kısayolun simgesini de değiştirebilirsin (Özellikler → Simge Değiştir).
+
+> Açılan siyah komut penceresi yerel sunucuyu çalıştırır; uygulamayı kapatmak için pencereyi kapatman yeterli.
+
 ## Test verisi
 
 `sample.md` tüm desteklenen markdown öğelerini içeren bir örnektir; uygulamaya sürükleyerek deneyebilirsin.
