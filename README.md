@@ -1,20 +1,21 @@
 # Markdown Reader
 
-Bir `.md` / `.markdown` dosyasını sürükle-bırak (veya "Dosya Seç") ile yükleyip okunur formatta gösteren basit bir web uygulaması.
+A simple web app that opens a `.md` / `.markdown` file via drag-and-drop (or "Choose file") and renders it in a clean, readable format.
 
-## Özellikler
+## Features
 
-- Sürükle-bırak + dosya seçici
-- GitHub Flavored Markdown (tablo, görev listesi, üstü çizili)
-- Kod blokları için syntax highlighting (highlight.js, koyu tema)
-- XSS koruması (DOMPurify)
-- Tailwind Typography (`prose`) ile temiz okuma
+- Drag-and-drop + file picker
+- Full-page drag overlay — drop a new file any time, even while viewing one
+- GitHub Flavored Markdown (tables, task lists, strikethrough)
+- Syntax highlighting for code blocks (highlight.js, dark theme)
+- XSS protection (DOMPurify)
+- Clean reading layout with Tailwind Typography (`prose`)
 
-## Teknolojiler
+## Tech stack
 
 React • Vite • Tailwind CSS v4 • marked • DOMPurify • highlight.js • lucide-react
 
-## Geliştirme
+## Development
 
 ```bash
 npm install
@@ -24,27 +25,27 @@ npm run dev      # http://localhost:5173
 ## Build
 
 ```bash
-npm run build    # dist/ klasörüne statik çıktı
-npm run preview  # build çıktısını yerelde önizle
+npm run build    # static output to dist/
+npm run preview  # preview the build locally
 ```
 
-## Dağıtım (Vercel)
+## Run locally with one click (Windows)
 
-Vercel projeyi Vite olarak otomatik algılar:
+Double-click `start.bat` — it installs dependencies if needed, builds the app, and opens it in your browser.
+
+To add a desktop shortcut: right-click `start.bat` → **Create shortcut** → move the shortcut to your desktop. You can also change its icon (Properties → Change Icon).
+
+> The black console window that opens runs the local server; close it to stop the app.
+
+## Deployment (Vercel)
+
+Vercel auto-detects this as a Vite project:
 
 - Build command: `vite build`
 - Output directory: `dist`
 
-Depoyu [vercel.com/new](https://vercel.com/new) üzerinden içe aktarman yeterli; ek ayar gerekmez.
+Just import the repository at [vercel.com/new](https://vercel.com/new); no extra configuration needed.
 
-## Yerelde tek tıkla çalıştırma (Windows)
+## Sample data
 
-`start.bat` dosyasına çift tıkla — gerekirse bağımlılıkları kurar, uygulamayı derler ve tarayıcıda açar.
-
-Masaüstüne kısayol için: `start.bat`'a sağ tıkla → **Kısayol oluştur** → kısayolu masaüstüne taşı. İstersen kısayolun simgesini de değiştirebilirsin (Özellikler → Simge Değiştir).
-
-> Açılan siyah komut penceresi yerel sunucuyu çalıştırır; uygulamayı kapatmak için pencereyi kapatman yeterli.
-
-## Test verisi
-
-`sample.md` tüm desteklenen markdown öğelerini içeren bir örnektir; uygulamaya sürükleyerek deneyebilirsin.
+`sample.md` is an example covering every supported markdown element; drag it into the app to try it out.

@@ -1,17 +1,17 @@
 @echo off
-rem Markdown Reader - tek tikla baslat
+rem Markdown Reader - one-click launcher
 cd /d "%~dp0"
 
 if not exist node_modules (
-  echo Bagimliliklar kuruluyor...
+  echo Installing dependencies...
   call npm install
 )
 
 if not exist dist (
-  echo Uygulama derleniyor...
+  echo Building the app...
   call npm run build
 )
 
-echo Markdown Reader baslatiliyor... Tarayici acilacak.
-echo Kapatmak icin bu pencereyi kapatabilirsin.
+echo Starting Markdown Reader... the browser will open.
+echo You can close this window to stop the app.
 call npm run preview -- --open
