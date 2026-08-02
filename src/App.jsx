@@ -1,7 +1,7 @@
-import { useState, useRef, useEffect } from "react";
+import { useState, useRef, useEffect, useCallback } from "react";
 import hljs from "highlight.js/lib/common";
 import { FileText } from "lucide-react";
-import { renderMarkdown } from "./lib/markdown.js";
+import { renderMarkdown, toggleTaskByIndex } from "./lib/markdown.js";
 
 function isMarkdown(name) {
   return /\.(md|markdown)$/i.test(name);
@@ -9,17 +9,17 @@ function isMarkdown(name) {
 
 function EmptyState({ error, onPickClick, inputRef, onFile }) {
   return (
-    <div className="min-h-screen flex items-center justify-center p-6">
-      <div className="flex flex-col items-center justify-center gap-4 rounded-2xl border-2 border-dashed border-slate-300 bg-white p-12">
-        <FileText className="h-16 w-16 text-slate-400" strokeWidth={1.5} />
-        <p className="text-lg font-medium text-slate-700">
+    <div className="min-h-screen flex items-center justify-center p-6 bg-[#191919]">
+      <div className="flex flex-col items-center justify-center gap-4 rounded-2xl border-2 border-dashed border-[#3a3a3a] bg-[#202020] p-12">
+        <FileText className="h-16 w-16 text-[#6b6b6b]" strokeWidth={1.5} />
+        <p className="text-lg font-medium text-[#e6e6e6]">
           Drag a markdown file here
         </p>
-        <p className="text-sm text-slate-400">.md or .markdown</p>
+        <p className="text-sm text-[#6b6b6b]">.md or .markdown</p>
         <button
           type="button"
           onClick={onPickClick}
-          className="mt-2 rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700"
+          className="mt-2 rounded-lg bg-[#2f2f2f] px-4 py-2 text-sm font-medium text-[#e6e6e6] hover:bg-[#3a3a3a]"
         >
           Choose file
         </button>
@@ -30,31 +30,46 @@ function EmptyState({ error, onPickClick, inputRef, onFile }) {
           className="hidden"
           onChange={(e) => onFile(e.target.files[0])}
         />
-        {error && <p className="text-sm text-red-600">{error}</p>}
+        {error && <p className="text-sm text-red-400">{error}</p>}
       </div>
     </div>
   );
 }
 
-function Preview({ markdown, fileName, onReset }) {
+function Preview({ markdown, fileName, onReset, onToggleTask }) {
   const articleRef = useRef(null);
   const html = renderMarkdown(markdown);
 
   useEffect(() => {
-    if (!articleRef.current) return;
-    articleRef.current.querySelectorAll("pre code").forEach((block) => {
+    const article = articleRef.current;
+    if (!article) return;
+
+    article.querySelectorAll("pre code").forEach((block) => {
       hljs.highlightElement(block);
     });
-  }, [html]);
+
+    // marked renders task list checkboxes as disabled; enable them and toggle
+    // the underlying source when clicked so the state stays in sync.
+    const boxes = article.querySelectorAll('input[type="checkbox"]');
+    const cleanups = [];
+    boxes.forEach((box, i) => {
+      box.disabled = false;
+      box.style.cursor = "pointer";
+      const onChange = () => onToggleTask(i);
+      box.addEventListener("change", onChange);
+      cleanups.push(() => box.removeEventListener("change", onChange));
+    });
+    return () => cleanups.forEach((fn) => fn());
+  }, [html, onToggleTask]);
 
   return (
-    <div>
-      <header className="sticky top-0 z-10 flex items-center justify-between border-b border-slate-200 bg-white px-4 py-3">
-        <span className="truncate font-medium text-slate-700">{fileName}</span>
+    <div className="min-h-screen bg-[#191919]">
+      <header className="sticky top-0 z-10 flex items-center justify-between border-b border-[#2f2f2f] bg-[#191919] px-4 py-3">
+        <span className="truncate font-medium text-[#e6e6e6]">{fileName}</span>
         <button
           type="button"
           onClick={onReset}
-          className="ml-4 shrink-0 rounded-lg bg-slate-100 px-3 py-1.5 text-sm font-medium text-slate-700 hover:bg-slate-200"
+          className="ml-4 shrink-0 rounded-lg bg-[#2f2f2f] px-3 py-1.5 text-sm font-medium text-[#e6e6e6] hover:bg-[#3a3a3a]"
         >
           New file
         </button>
@@ -62,7 +77,7 @@ function Preview({ markdown, fileName, onReset }) {
       <main className="mx-auto max-w-3xl px-4 py-8">
         <article
           ref={articleRef}
-          className="prose prose-slate max-w-none"
+          className="prose prose-invert max-w-none"
           dangerouslySetInnerHTML={{ __html: html }}
         />
       </main>
@@ -72,9 +87,9 @@ function Preview({ markdown, fileName, onReset }) {
 
 function DragOverlay() {
   return (
-    <div className="pointer-events-none fixed inset-0 z-50 flex flex-col items-center justify-center gap-4 border-4 border-dashed border-blue-500 bg-slate-50/90 backdrop-blur-sm">
-      <FileText className="h-20 w-20 text-blue-500" strokeWidth={1.5} />
-      <div className="text-2xl font-semibold text-blue-600">
+    <div className="pointer-events-none fixed inset-0 z-50 flex flex-col items-center justify-center gap-4 border-4 border-dashed border-[#6b6b6b] bg-[#191919]/90 backdrop-blur-sm">
+      <FileText className="h-20 w-20 text-[#a0a0a0]" strokeWidth={1.5} />
+      <div className="text-2xl font-semibold text-[#e6e6e6]">
         Drop your markdown file to open it
       </div>
     </div>
@@ -138,6 +153,12 @@ export default function App() {
     setFileName("");
   }
 
+  // Flip the Nth task checkbox in the markdown source (functional update keeps
+  // this callback stable so the Preview effect isn't re-run on every render).
+  const onToggleTask = useCallback((index) => {
+    setMarkdown((prev) => toggleTaskByIndex(prev, index));
+  }, []);
+
   return (
     <div
       className="relative min-h-screen"
@@ -147,7 +168,12 @@ export default function App() {
       onDrop={onDrop}
     >
       {markdown ? (
-        <Preview markdown={markdown} fileName={fileName} onReset={onReset} />
+        <Preview
+          markdown={markdown}
+          fileName={fileName}
+          onReset={onReset}
+          onToggleTask={onToggleTask}
+        />
       ) : (
         <EmptyState
           error={error}
