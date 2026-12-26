@@ -15,11 +15,30 @@ A simple web app that opens a `.md` / `.markdown` file via drag-and-drop (or "Ch
 
 React • Vite • Tailwind CSS v4 • marked • DOMPurify • highlight.js • lucide-react
 
+## Desktop app (Windows)
+
+A Tauri shell around the same UI. On top of the web version it:
+
+- opens the file you double-click in Explorer, one window per file
+- saves task list checkboxes back to the file
+- shows relative images and opens relative links to other markdown files
+- opens web links in your browser
+
+```bash
+npm run desktop:dev    # run from source
+npm run desktop:build  # installer in src-tauri/target/release/bundle/nsis/
+```
+
+Building needs Rust and the Visual Studio C++ build tools.
+
+To make it the default reader: right-click any `.md` file, **Open with** > **Choose another app** > **Markdown Reader**, tick **Always use this app**. Windows does not let an installer do this step.
+
 ## Development
 
 ```bash
 npm install
 npm run dev      # http://localhost:5173
+npm test
 ```
 
 ## Build

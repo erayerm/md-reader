@@ -1,7 +1,11 @@
 import { useState, useRef, useEffect, useCallback } from "react";
 import hljs from "highlight.js/lib/common";
 import { FileText } from "lucide-react";
+import { convertFileSrc, invoke, isTauri } from "@tauri-apps/api/core";
+import { getCurrentWebview } from "@tauri-apps/api/webview";
+import { getCurrentWindow } from "@tauri-apps/api/window";
 import { renderMarkdown, toggleTaskByIndex } from "./lib/markdown.js";
+import { resolveLocalPath } from "./lib/paths.js";
 
 function isMarkdown(name) {
   return /\.(md|markdown)$/i.test(name);
@@ -36,7 +40,15 @@ function EmptyState({ error, onPickClick, inputRef, onFile }) {
   );
 }
 
-function Preview({ markdown, fileName, onReset, onToggleTask }) {
+function Preview({
+  markdown,
+  fileName,
+  filePath,
+  error,
+  onReset,
+  onToggleTask,
+  onOpenLink,
+}) {
   const articleRef = useRef(null);
   const html = renderMarkdown(markdown);
 
@@ -55,17 +67,41 @@ function Preview({ markdown, fileName, onReset, onToggleTask }) {
     boxes.forEach((box, i) => {
       box.disabled = false;
       box.style.cursor = "pointer";
-      const onChange = () => onToggleTask(i);
+      const onChange = () => {
+        if (!onToggleTask(i)) box.checked = !box.checked;
+      };
       box.addEventListener("change", onChange);
       cleanups.push(() => box.removeEventListener("change", onChange));
     });
     return () => cleanups.forEach((fn) => fn());
   }, [html, onToggleTask]);
 
+  useEffect(() => {
+    if (!filePath) return;
+    articleRef.current.querySelectorAll("img[src]").forEach((img) => {
+      const path = resolveLocalPath(img.getAttribute("src"), filePath);
+      if (path) img.src = convertFileSrc(path);
+    });
+  }, [html, filePath]);
+
+  // The desktop shell opens web links in the browser; links to other files are
+  // resolved here because they are relative to the open file, not to the app.
+  function onLinkClick(e) {
+    const href = e.target.closest("a[href]")?.getAttribute("href");
+    if (!filePath || !href || /^(#|[a-z][a-z\d+.-]*:|\/\/)/i.test(href)) return;
+    e.preventDefault();
+    onOpenLink(href);
+  }
+
   return (
     <div className="min-h-screen bg-[#191919]">
       <header className="sticky top-0 z-10 flex items-center justify-between border-b border-[#2f2f2f] bg-[#191919] px-4 py-3">
         <span className="truncate font-medium text-[#e6e6e6]">{fileName}</span>
+        {error && (
+          <p role="alert" className="ml-4 text-sm text-red-400">
+            {error}
+          </p>
+        )}
         <button
           type="button"
           onClick={onReset}
@@ -78,6 +114,7 @@ function Preview({ markdown, fileName, onReset, onToggleTask }) {
         <article
           ref={articleRef}
           className="prose prose-invert max-w-none"
+          onClick={onLinkClick}
           dangerouslySetInnerHTML={{ __html: html }}
         />
       </main>
@@ -99,13 +136,16 @@ function DragOverlay() {
 export default function App() {
   const [markdown, setMarkdown] = useState("");
   const [fileName, setFileName] = useState("");
+  // Full path, known only in the desktop app.
+  const [filePath, setFilePath] = useState(null);
+  const [isStarting, setIsStarting] = useState(isTauri);
   const [isDragging, setIsDragging] = useState(false);
   const [error, setError] = useState("");
   const inputRef = useRef(null);
   // Track nested drag enter/leave so child elements don't flicker the overlay.
   const dragDepth = useRef(0);
 
-  function readFile(file) {
+  function readFile(file, path = null) {
     setError("");
     if (!file) return;
     if (!isMarkdown(file.name)) {
@@ -116,9 +156,58 @@ export default function App() {
     reader.onload = () => {
       setMarkdown(reader.result);
       setFileName(file.name);
+      setFilePath(path);
+      window.scrollTo(0, 0);
     };
     reader.onerror = () => setError("Could not read the file.");
     reader.readAsText(file);
+    return new Promise((resolve) => {
+      reader.onloadend = resolve;
+    });
+  }
+
+  const openPath = useCallback(async (path) => {
+    if (!path) return;
+    try {
+      const bytes = await invoke("read_file", { path });
+      await readFile(new File([bytes], path.split("\\").pop()), path);
+    } catch (e) {
+      setError(String(e));
+    }
+  }, []);
+
+  useEffect(() => {
+    if (!isTauri()) return;
+    invoke("current_file")
+      .then(openPath)
+      .finally(() => setIsStarting(false));
+    // The native drop event carries the file path, which the HTML one hides.
+    const unlisten = getCurrentWebview().onDragDropEvent(({ payload }) => {
+      if (payload.type === "over") return;
+      setIsDragging(payload.type === "enter" && payload.paths.length > 0);
+      if (payload.type === "drop") openPath(payload.paths[0]);
+    });
+    return () => {
+      unlisten.then((stop) => stop());
+    };
+  }, [openPath]);
+
+  useEffect(() => {
+    if (!isTauri()) return;
+    getCurrentWindow().setTitle(
+      fileName ? `${fileName} - Markdown Reader` : "Markdown Reader"
+    );
+  }, [fileName]);
+
+  async function onPickClick() {
+    if (isTauri()) openPath(await invoke("pick_file"));
+    else inputRef.current?.click();
+  }
+
+  function onOpenLink(href) {
+    const path = resolveLocalPath(href, filePath);
+    if (path) openPath(path);
+    else setError("This link cannot be opened.");
   }
 
   function onDragEnter(e) {
@@ -151,13 +240,33 @@ export default function App() {
   function onReset() {
     setMarkdown("");
     setFileName("");
+    setFilePath(null);
+    setError("");
   }
 
-  // Flip the Nth task checkbox in the markdown source (functional update keeps
-  // this callback stable so the Preview effect isn't re-run on every render).
-  const onToggleTask = useCallback((index) => {
-    setMarkdown((prev) => toggleTaskByIndex(prev, index));
-  }, []);
+  // Flip the Nth task checkbox in the markdown source and, in the desktop app,
+  // in the file. Returns false when the source could not be updated.
+  const onToggleTask = useCallback(
+    (index) => {
+      const next = toggleTaskByIndex(markdown, index);
+      if (next === null) {
+        setError("This checkbox cannot be changed here.");
+        return false;
+      }
+      setError("");
+      setMarkdown(next);
+      if (filePath) {
+        invoke("save_tasks", { expected: markdown, contents: next }).catch((e) => {
+          setMarkdown(markdown);
+          setError(String(e));
+        });
+      }
+      return true;
+    },
+    [markdown, filePath]
+  );
+
+  if (isStarting) return null;
 
   return (
     <div
@@ -167,19 +276,22 @@ export default function App() {
       onDragLeave={onDragLeave}
       onDrop={onDrop}
     >
-      {markdown ? (
+      {fileName ? (
         <Preview
           markdown={markdown}
           fileName={fileName}
+          filePath={filePath}
+          error={error}
           onReset={onReset}
           onToggleTask={onToggleTask}
+          onOpenLink={onOpenLink}
         />
       ) : (
         <EmptyState
           error={error}
           inputRef={inputRef}
           onFile={readFile}
-          onPickClick={() => inputRef.current && inputRef.current.click()}
+          onPickClick={onPickClick}
         />
       )}
       {isDragging && <DragOverlay />}
