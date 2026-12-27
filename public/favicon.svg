@@ -1,8 +1,1 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Markdown Reader">
-  <rect width="64" height="64" rx="12" fill="#1e293b" />
-  <g fill="none" stroke="#60a5fa" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
-    <path d="M13 43 V21 L25 33 L37 21 V43" />
-    <path d="M48 21 V37" />
-    <path d="M40 30 L48 39 L56 30" />
-  </g>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Markdown Viewer &amp; Editor"><rect width="512" height="512" rx="112" fill="#17181C"/><polygon points="150.0,144.0 177.6,217.9 256.5,221.4 194.7,270.5 215.8,346.6 150.0,303.0 84.2,346.6 105.3,270.5 43.5,221.4 122.4,217.9" fill="#D0202E" stroke="#D0202E" stroke-width="12" stroke-linejoin="round" /><path d="M298 186H436M298 256H436M298 326H384" fill="none" stroke="#fff" stroke-width="34" stroke-linecap="round" stroke-linejoin="round" /></svg>

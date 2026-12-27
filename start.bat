@@ -1,5 +1,5 @@
 @echo off
-rem Markdown Reader - one-click launcher
+rem Markdown Viewer ^& Editor - one-click launcher
 cd /d "%~dp0"
 
 if not exist node_modules (
@@ -12,6 +12,6 @@ if not exist dist (
   call npm run build
 )
 
-echo Starting Markdown Reader... the browser will open.
+echo Starting Markdown Viewer ^& Editor... the browser will open.
 echo You can close this window to stop the app.
 call npm run preview -- --open

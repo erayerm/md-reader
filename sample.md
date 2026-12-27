@@ -1,4 +1,4 @@
-# Markdown Reader Demo
+# Markdown Viewer & Editor Demo
 
 This is a **bold** statement, an *italic* aside, and something ~~struck through~~.
 

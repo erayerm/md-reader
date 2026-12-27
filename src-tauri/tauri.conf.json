@@ -1,6 +1,6 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
-  "productName": "Markdown Reader",
+  "productName": "Markdown Viewer & Editor",
   "version": "../package.json",
   "identifier": "com.erayerm.mdreader",
   "build": {
@@ -13,8 +13,8 @@
     "windows": [
       {
         "create": false,
-        "title": "Markdown Reader",
-        "width": 960,
+        "title": "Markdown Viewer & Editor",
+        "width": 1200,
         "height": 800,
         "theme": "Dark",
         "backgroundColor": "#191919"

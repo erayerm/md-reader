@@ -1,4 +1,4 @@
-# Markdown Reader
+# Markdown Viewer & Editor
 
 A simple web app that opens a `.md` / `.markdown` file via drag-and-drop (or "Choose file") and renders it in a clean, readable format.
 
@@ -11,16 +11,30 @@ A simple web app that opens a `.md` / `.markdown` file via drag-and-drop (or "Ch
 - XSS protection (DOMPurify)
 - Clean reading layout with Tailwind Typography (`prose`)
 
+## Editing
+
+**Edit** splits the screen: a Notion-style editor on the left, the live preview on the right.
+
+- the handle left of each block: `+` adds a block, dragging moves it, a click opens its menu (turn into, duplicate, move, delete)
+- **Ctrl+Shift+Up / Down** moves the block, **Ctrl+D** duplicates it, **Ctrl+/** opens its menu
+- `/` opens the block menu; inside a table it offers rows and columns
+- selecting text shows bold, italic, strikethrough, code and link
+- markdown shortcuts work while typing (`## `, `- `, `> `, ` ``` `)
+- **New file** (Ctrl+N) starts an empty document, **Open file** (Ctrl+O) opens another one
+- **Save** (Ctrl+S) writes the file, **Save as** (Ctrl+Shift+S) writes it to a new one (the web version downloads them), **Done** saves and goes back to reading
+
+Only the blocks you change are rewritten; the rest of the file stays as it was. Markdown the editor has no block for, such as front matter and HTML, is shown and edited as source.
+
 ## Tech stack
 
-React • Vite • Tailwind CSS v4 • marked • DOMPurify • highlight.js • lucide-react
+React • Vite • Tailwind CSS v4 • Tiptap • marked • DOMPurify • highlight.js • lucide-react
 
 ## Desktop app (Windows)
 
 A Tauri shell around the same UI. On top of the web version it:
 
 - opens the file you double-click in Explorer, one window per file
-- saves task list checkboxes back to the file
+- saves edits and task list checkboxes back to the file
 - shows relative images and opens relative links to other markdown files
 - opens web links in your browser
 
@@ -31,7 +45,7 @@ npm run desktop:build  # installer in src-tauri/target/release/bundle/nsis/
 
 Building needs Rust and the Visual Studio C++ build tools.
 
-To make it the default reader: right-click any `.md` file, **Open with** > **Choose another app** > **Markdown Reader**, tick **Always use this app**. Windows does not let an installer do this step.
+To make it the default reader: right-click any `.md` file, **Open with** > **Choose another app** > **Markdown Viewer & Editor**, tick **Always use this app**. Windows does not let an installer do this step.
 
 ## Development
 
